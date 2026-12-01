@@ -1,3 +1,4 @@
+# AuhAuse Hotel Pet
 User-agent: *
 Allow: /
 

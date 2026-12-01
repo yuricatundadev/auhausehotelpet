@@ -1,8 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://auhausehotelpet.com.br/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-01</lastmod>
+    <image:image><image:loc>https://auhausehotelpet.com.br/183081.jpg</image:loc></image:image>
+    <image:image><image:loc>https://auhausehotelpet.com.br/183070.jpg</image:loc></image:image>
+    <image:image><image:loc>https://auhausehotelpet.com.br/183060.jpg</image:loc></image:image>
+    <image:image><image:loc>https://auhausehotelpet.com.br/183059.jpg</image:loc></image:image>
+    <image:image><image:loc>https://auhausehotelpet.com.br/183050.jpg</image:loc></image:image>
+    <image:image><image:loc>https://auhausehotelpet.com.br/183046.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://auhausehotelpet.com.br/hospedagem-para-caes-salvador.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://auhausehotelpet.com.br/taxi-dog-salvador.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://auhausehotelpet.com.br/pet-care-pos-operatorio.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://auhausehotelpet.com.br/acompanhamento-veterinario.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://auhausehotelpet.com.br/pet-sister-salvador.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://auhausehotelpet.com.br/politica-de-privacidade.html</loc>
+    <lastmod>2026-12-01</lastmod>
   </url>
 </urlset>
