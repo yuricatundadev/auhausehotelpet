@@ -3,7 +3,8 @@
 Landing page de **hospedagem domiciliar para cães** em Salvador-BA (Bairro da Graça).
 Site estático, feito com HTML, CSS e JavaScript puros, sem build e sem dependências de Node.
 
-Site publicado em: https://auhausehotelpet.com.br/
+Site publicado em: https://auhausehotelpet.com.br/ (aguardando o cliente fechar o dominio)
+temporariamente: https://stellar-lightgoldenrodyellow-sandpiper-13.hostingersite.com/
 
 > Repositório privado. Contém fotos de clientes, usadas com autorização apenas para o site.
 
