@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://auhausehotelpet.com.br/sitemap.xml
