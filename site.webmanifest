@@ -1,0 +1,16 @@
+{
+  "name": "AuhAuse Hotel Pet",
+  "short_name": "AuhAuse",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf8ee",
+  "theme_color": "#0f3d2e",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/logo-auhause-transparente.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

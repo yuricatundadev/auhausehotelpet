@@ -1,200 +1,226 @@
-/* =========================================================
-   AuhAuse Hotel Pet | scripts
-   Configure os dados de contato no bloco CONFIG abaixo.
-   ========================================================= */
+/* AuhAuse Hotel Pet: interações e motion (sem dependências) */
+(() => {
+  "use strict";
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const cfg = window.AUH || {};
 
-const CONFIG = {
-  // Número do WhatsApp com DDI e DDD, só dígitos.
-  whatsapp: "5571993256192",
-
-  // URL completa do Instagram. Deixe vazio para ocultar os botões.
-  instagram: "https://www.instagram.com/auhausehotelpet?knvt=dWljcG1zenFnNW8y",
-};
-
-/* ---------- Helpers ---------- */
-const $ = (sel, ctx = document) => ctx.querySelector(sel);
-const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
-
-function formatarWhatsapp(numero) {
-  const d = String(numero).replace(/\D/g, "");
-  if (d.length === 13) return `+${d.slice(0, 2)} (${d.slice(2, 4)}) ${d.slice(4, 9)}-${d.slice(9)}`;
-  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-  return numero;
-}
-
-function linkWhatsapp(mensagem) {
-  const texto = encodeURIComponent(mensagem || "Olá! Quero saber mais sobre a AuhAuse.");
-  return `https://wa.me/${CONFIG.whatsapp}?text=${texto}`;
-}
-
-const numeroConfigurado = CONFIG.whatsapp !== "5571000000000";
-if (!numeroConfigurado) {
-  console.warn("AuhAuse: troque CONFIG.whatsapp pelo número real em script.js.");
-}
-
-/* ---------- Ano no rodapé ---------- */
-const anoEl = $("#ano");
-if (anoEl) anoEl.textContent = new Date().getFullYear();
-
-/* ---------- Links do WhatsApp ---------- */
-$$(".wa-link").forEach((el) => {
-  el.href = linkWhatsapp(el.dataset.waMessage);
-  el.target = "_blank";
-  el.rel = "noopener";
-});
-
-// Mostra o número na área de contato do rodapé
-$$("[data-wa-display]").forEach((el) => {
-  el.textContent = formatarWhatsapp(CONFIG.whatsapp);
-});
-
-/* ---------- Instagram (oculto se não configurado) ---------- */
-$$(".ig-link").forEach((el) => {
-  if (CONFIG.instagram) {
-    el.href = CONFIG.instagram;
-    el.target = "_blank";
-    el.rel = "noopener";
-    el.hidden = false;
-  } else {
-    el.hidden = true;
+  /* ---------- Analytics (GA4 só com consentimento) ---------- */
+  const CONSENT_KEY = "auh_consent";
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  };
+  let gaReady = false;
+  function loadGA() {
+    if (!cfg.ga4 || gaReady) return;
+    gaReady = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", cfg.ga4, { anonymize_ip: true });
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(cfg.ga4);
+    document.head.appendChild(s);
   }
-});
-
-/* ---------- Menu mobile ---------- */
-const toggle = $(".menu-toggle");
-const menu = $("#menu");
-
-function fecharMenu() {
-  if (!toggle || !menu) return;
-  toggle.setAttribute("aria-expanded", "false");
-  toggle.setAttribute("aria-label", "Abrir menu");
-  menu.classList.remove("is-open");
-}
-
-if (toggle && menu) {
-  toggle.addEventListener("click", () => {
-    const aberto = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!aberto));
-    toggle.setAttribute("aria-label", aberto ? "Abrir menu" : "Fechar menu");
-    menu.classList.toggle("is-open", !aberto);
-  });
-
-  // Fecha o menu ao clicar em um link ou pressionar Esc
-  $$("a", menu).forEach((a) => a.addEventListener("click", fecharMenu));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
-}
-
-/* ---------- Animação ao rolar ---------- */
-const reveals = $$(".reveal");
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-  );
-  reveals.forEach((el) => observer.observe(el));
-} else {
-  reveals.forEach((el) => el.classList.add("is-visible"));
-}
-
-/* ---------- Lightbox da galeria ---------- */
-const lightbox = document.createElement("div");
-lightbox.className = "lightbox";
-lightbox.setAttribute("role", "dialog");
-lightbox.setAttribute("aria-modal", "true");
-lightbox.setAttribute("aria-label", "Imagem ampliada");
-lightbox.innerHTML = `
-  <button class="lightbox-close" type="button" aria-label="Fechar imagem">&times;</button>
-  <img alt="">
-`;
-document.body.appendChild(lightbox);
-
-const lbImg = $("img", lightbox);
-const lbClose = $(".lightbox-close", lightbox);
-let ultimoFocado = null;
-
-function abrirLightbox(src, alt) {
-  ultimoFocado = document.activeElement;
-  lbImg.src = src;
-  lbImg.alt = alt || "";
-  lightbox.classList.add("is-open");
-  lbClose.focus();
-}
-
-function fecharLightbox() {
-  lightbox.classList.remove("is-open");
-  lbImg.removeAttribute("src");
-  if (ultimoFocado) ultimoFocado.focus();
-}
-
-$$(".gallery-item").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    abrirLightbox(btn.dataset.full, btn.dataset.alt);
-  });
-});
-
-lbClose.addEventListener("click", fecharLightbox);
-lightbox.addEventListener("click", (e) => { if (e.target === lightbox) fecharLightbox(); });
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && lightbox.classList.contains("is-open")) fecharLightbox();
-});
-
-/* ---------- Formulário: monta a mensagem e abre o WhatsApp ---------- */
-const form = $("#form-contato");
-const statusEl = $(".form-status", form || document);
-
-if (form) {
-  // Limpa o destaque de erro ao digitar
-  $$("input, select, textarea", form).forEach((campo) => {
-    campo.addEventListener("input", () => campo.classList.remove("invalido"));
-    campo.addEventListener("change", () => campo.classList.remove("invalido"));
-  });
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    statusEl.textContent = "";
-
-    // Validação simples: campos obrigatórios
-    const obrigatorios = $$("[required]", form);
-    let primeiroInvalido = null;
-
-    obrigatorios.forEach((campo) => {
-      const vazio = campo.type === "checkbox" ? !campo.checked : !campo.value.trim();
-      campo.classList.toggle("invalido", vazio);
-      if (vazio && !primeiroInvalido) primeiroInvalido = campo;
-    });
-
-    if (primeiroInvalido) {
-      statusEl.textContent = "Preencha os campos obrigatórios para continuar.";
-      primeiroInvalido.focus();
-      return;
+  function track(name, params = {}) {
+    if (gaReady && window.gtag) gtag("event", name, params);
+  }
+  if (cfg.ga4) {
+    const c = store.get(CONSENT_KEY);
+    const box = $("[data-consent]");
+    if (c === "yes") loadGA();
+    else if (!c && box) {
+      box.hidden = false;
+      $("[data-consent-yes]", box).addEventListener("click", () => { store.set(CONSENT_KEY, "yes"); box.hidden = true; loadGA(); });
+      $("[data-consent-no]", box).addEventListener("click", () => { store.set(CONSENT_KEY, "no"); box.hidden = true; });
     }
-
-    const dados = new FormData(form);
-    const get = (nome) => (dados.get(nome) || "").toString().trim();
-
-    const linhas = [
-      "Olá! Quero fazer um pedido pelo site da AuhAuse.",
-      "",
-      `Nome: ${get("nome")}`,
-      `WhatsApp: ${get("whatsapp")}`,
-      `Cão: ${get("pet")}`,
-      `Serviço: ${get("servico")}`,
-    ];
-    if (get("inicio")) linhas.push(`Início: ${get("inicio")}`);
-    if (get("fim")) linhas.push(`Término: ${get("fim")}`);
-    if (get("mensagem")) linhas.push("", `Mensagem: ${get("mensagem")}`);
-
-    const url = linkWhatsapp(linhas.join("\n"));
-    window.open(url, "_blank", "noopener");
-
-    statusEl.textContent = "Abrimos o WhatsApp com a sua mensagem. Basta enviar para concluir.";
-    form.reset();
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-track]");
+    if (!a) return;
+    const name = a.dataset.track === "whatsapp" ? "whatsapp_click" : a.dataset.track;
+    track(name, { link_location: a.dataset.loc || "", page_path: location.pathname });
   });
-}
+
+  /* ---------- Header ---------- */
+  const header = $("[data-header]");
+  const onScrollHeader = () => header && header.classList.toggle("is-scrolled", scrollY > 12);
+
+  const toggle = $(".menu-toggle");
+  const menu = $("#menu");
+  const setMenu = (open) => {
+    if (!toggle) return;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    menu.classList.toggle("is-open", open);
+  };
+  toggle && toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
+  menu && menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+  /* ---------- Reveal on scroll ---------- */
+  const reveals = $$("[data-reveal]");
+  if ("IntersectionObserver" in window && !reduce) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    reveals.forEach((el) => io.observe(el));
+  } else reveals.forEach((el) => el.classList.add("is-in"));
+
+  /* ---------- Vídeo do topo (carrega após a página, para não pesar o LCP) ---------- */
+  const video = $("[data-hero-video]");
+  if (video) {
+    const conn = navigator.connection || {};
+    const skip = reduce || conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "");
+    if (skip) video.remove();
+    else {
+      const start = () => {
+        video.preload = "auto";
+        video.addEventListener("playing", () => video.classList.add("is-playing"), { once: true });
+        video.addEventListener("error", () => video.remove(), true);
+        $("source", video)?.addEventListener("error", () => video.remove());
+        video.load();
+        const p = video.play();
+        p && p.catch(() => {});
+      };
+      if (document.readyState === "complete") setTimeout(start, 600);
+      else addEventListener("load", () => setTimeout(start, 600), { once: true });
+    }
+  }
+
+  /* ---------- Tilt sutil na mídia do hero ---------- */
+  const frame = $("[data-tilt]");
+  if (frame && fine && !reduce) {
+    const box = frame.parentElement;
+    box.addEventListener("pointermove", (e) => {
+      const r = box.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      frame.style.setProperty("--ry", (x * 6).toFixed(2) + "deg");
+      frame.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+    });
+    box.addEventListener("pointerleave", () => { frame.style.setProperty("--ry", "0deg"); frame.style.setProperty("--rx", "0deg"); });
+  }
+
+  /* ---------- Linha do tempo guiada pela rolagem ---------- */
+  const tl = $("[data-timeline]");
+  const steps = tl ? $$("[data-step]", tl) : [];
+  function updateTimeline() {
+    if (!tl) return;
+    const r = tl.getBoundingClientRect();
+    const mid = innerHeight * 0.55;
+    const pct = Math.min(1, Math.max(0, (mid - r.top) / r.height));
+    tl.style.setProperty("--progress", (pct * 100).toFixed(1) + "%");
+    steps.forEach((s) => {
+      const sr = s.getBoundingClientRect();
+      s.classList.toggle("is-active", sr.top + 28 < mid);
+    });
+  }
+
+  /* ---------- Parallax leve na galeria ---------- */
+  const para = reduce ? [] : $$("[data-parallax]");
+  function updateParallax() {
+    const h = innerHeight;
+    para.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > h + 100) return;
+      const center = r.top + r.height / 2 - h / 2;
+      el.style.setProperty("--py", (center * parseFloat(el.dataset.parallax) * -1).toFixed(1) + "px");
+    });
+  }
+
+  /* ---------- Barra de CTA no celular ---------- */
+  const bar = $("[data-mobile-cta]");
+  const hero = $(".hero, .page-hero");
+  const form = $("#orcamento");
+  function updateBar() {
+    if (!bar) return;
+    const pastHero = hero ? hero.getBoundingClientRect().bottom < 80 : scrollY > 400;
+    const atForm = form ? form.getBoundingClientRect().top < innerHeight * 0.7 && form.getBoundingClientRect().bottom > 0 : false;
+    bar.classList.toggle("is-visible", pastHero && !atForm);
+  }
+
+  /* ---------- Loop de rolagem (rAF) ---------- */
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { onScrollHeader(); updateTimeline(); updateParallax(); updateBar(); ticking = false; });
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+
+  /* ---------- Lembrete do WhatsApp (uma vez por sessão) ---------- */
+  const fab = $(".wa-float");
+  if (fab && !reduce) {
+    let seen = false;
+    try { seen = sessionStorage.getItem("auh_nudge") === "1"; } catch {}
+    if (!seen) setTimeout(() => {
+      fab.classList.add("is-nudge");
+      try { sessionStorage.setItem("auh_nudge", "1"); } catch {}
+      setTimeout(() => fab.classList.remove("is-nudge"), 3200);
+    }, 14000);
+  }
+
+  /* ---------- Lightbox ---------- */
+  const gal = $("[data-gallery]");
+  if (gal) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "lightbox";
+    dlg.setAttribute("aria-label", "Foto ampliada");
+    dlg.innerHTML = '<button class="lightbox__close" type="button" aria-label="Fechar">×</button><img alt="">';
+    document.body.appendChild(dlg);
+    const img = $("img", dlg);
+    gal.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-lightbox]");
+      if (!b || typeof dlg.showModal !== "function") return;
+      img.src = b.dataset.lightbox;
+      img.alt = $("img", b).alt;
+      dlg.showModal();
+      track("gallery_open", { image: b.dataset.lightbox });
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest(".lightbox__close")) dlg.close(); });
+  }
+
+  /* ---------- Formulário -> WhatsApp ---------- */
+  const qf = $("[data-quote-form]");
+  if (qf) {
+    const err = $("[data-form-error]", qf);
+    const ini = qf.elements.inicio, fim = qf.elements.fim;
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    ini.min = today; fim.min = today;
+    ini.addEventListener("change", () => { fim.min = ini.value || today; if (fim.value && fim.value < ini.value) fim.value = ""; });
+    const br = (d) => d ? d.split("-").reverse().join("/") : "";
+    let started = false;
+    qf.addEventListener("input", () => { if (!started) { started = true; track("form_start"); } });
+    qf.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const req = ["nome", "pet"].map((n) => qf.elements[n]);
+      let bad = null;
+      req.forEach((f) => { const ok = f.value.trim().length > 1; f.setAttribute("aria-invalid", String(!ok)); if (!ok && !bad) bad = f; });
+      if (bad) { err.textContent = "Preencha seu nome e o nome do seu cão para continuar."; err.hidden = false; bad.focus(); return; }
+      if (ini.value && fim.value && fim.value < ini.value) { err.textContent = "A data de saída precisa ser depois da entrada."; err.hidden = false; fim.focus(); return; }
+      err.hidden = true;
+      const v = (n) => qf.elements[n].value.trim();
+      const lines = [
+        "Olá! Vim pelo site da AuhAuse e gostaria de um orçamento.",
+        "",
+        "*Nome:* " + v("nome"),
+        "*Cão:* " + v("pet"),
+        "*Serviço:* " + v("servico"),
+      ];
+      if (ini.value || fim.value) lines.push("*Datas:* " + (br(ini.value) || "?") + " a " + (br(fim.value) || "?"));
+      if (v("mensagem")) lines.push("*Observações:* " + v("mensagem"));
+      track("form_submit", { service: v("servico") });
+      track("whatsapp_click", { link_location: "form", page_path: location.pathname });
+      const url = "https://wa.me/" + (cfg.wa || "5571993256192") + "?text=" + encodeURIComponent(lines.join("\n"));
+      const w = window.open(url, "_blank", "noopener");
+      if (!w) location.href = url;
+    });
+  }
+})();
